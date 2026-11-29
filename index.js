@@ -107,7 +107,7 @@ function statusText(settings) {
 }
 
 function readRuleFile(section) {
-  const files = ['paper-language.md', 'frames.md', 'banned.md', 'domain-biocontrol.md'].map((f) => join(RULES_DIR, f));
+  const files = ['paper-language.md', 'frames.md', 'banned.md', 'domain-biocontrol.md', 'anti-ai-tells.md'].map((f) => join(RULES_DIR, f));
   const key = String(section || '').trim().toLowerCase();
   if (!key) {
     return files
@@ -122,6 +122,10 @@ function readRuleFile(section) {
     句式: 'frames.md',
     骨架: 'frames.md',
     domain: 'domain-biocontrol.md',
+    ai: 'anti-ai-tells.md',
+    aic: 'anti-ai-tells.md',
+    腔: 'anti-ai-tells.md',
+    ai腔: 'anti-ai-tells.md',
     木霉: 'domain-biocontrol.md',
     生防: 'domain-biocontrol.md',
     专题: 'domain-biocontrol.md',

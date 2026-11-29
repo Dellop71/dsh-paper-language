@@ -8,3 +8,6 @@ node_modules/
 *.log
 .DS_Store
 Thumbs.db
+
+# 第三方材料（humanizer 等），只留本地，不上传
+third-party/
