@@ -11,3 +11,6 @@ Thumbs.db
 
 # 第三方材料（humanizer 等），只留本地，不上传
 third-party/
+
+# 本地增强（humanizer 融合），不入库
+local/

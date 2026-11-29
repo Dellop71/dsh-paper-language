@@ -20,6 +20,8 @@ import { buildContract } from './lib/prompt.js';
 
 const PLUGIN_DIR = dirname(fileURLToPath(import.meta.url));
 const RULES_DIR = join(PLUGIN_DIR, 'rules');
+/** 本地增强规则（humanizer 融合等），只在本机存在，不进仓库 */
+const LOCAL_DIR = join(PLUGIN_DIR, 'local');
 const CORPUS_DIR = join(PLUGIN_DIR, 'corpus');
 const DSH_HOME = process.env.DSH_HOME || join(homedir(), '.dsh');
 const STATE_FILE = join(DSH_HOME, 'paper-language.json');
@@ -107,7 +109,9 @@ function statusText(settings) {
 }
 
 function readRuleFile(section) {
-  const files = ['paper-language.md', 'frames.md', 'banned.md', 'domain-biocontrol.md', 'anti-ai-tells.md'].map((f) => join(RULES_DIR, f));
+  const files = ['paper-language.md', 'frames.md', 'banned.md', 'domain-biocontrol.md']
+    .map((f) => join(RULES_DIR, f))
+    .concat([join(LOCAL_DIR, 'anti-ai-tells.md')]); // 本地增强，不入库
   const key = String(section || '').trim().toLowerCase();
   if (!key) {
     return files
@@ -122,10 +126,10 @@ function readRuleFile(section) {
     句式: 'frames.md',
     骨架: 'frames.md',
     domain: 'domain-biocontrol.md',
-    ai: 'anti-ai-tells.md',
-    aic: 'anti-ai-tells.md',
-    腔: 'anti-ai-tells.md',
-    ai腔: 'anti-ai-tells.md',
+    ai: '../local/anti-ai-tells.md',
+    aic: '../local/anti-ai-tells.md',
+    腔: '../local/anti-ai-tells.md',
+    ai腔: '../local/anti-ai-tells.md',
     木霉: 'domain-biocontrol.md',
     生防: 'domain-biocontrol.md',
     专题: 'domain-biocontrol.md',
