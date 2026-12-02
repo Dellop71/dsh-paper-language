@@ -9,7 +9,7 @@
  *
  * 退出码：0 = 无 HIGH；1 = 有 HIGH（便于在流程里当闸门用）；2 = 用法错误。
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { lint, formatReport, autofix } from '../lib/lint.js';
 
@@ -63,6 +63,12 @@ if (opts.json) {
   if (opts.fix) {
     const fixed = autofix(text);
     console.log(`\n—— 安全替换（${fixed.replacements} 处）——\n${fixed.text}`);
+    if (opts.file) {
+      const bak = `${opts.file}.bak`;
+      writeFileSync(bak, text, 'utf8');
+      writeFileSync(opts.file, fixed.text, 'utf8');
+      console.log(`\n已写回 ${opts.file}（原文件备份为 ${bak}）`);
+    }
   }
 }
 
