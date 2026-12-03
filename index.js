@@ -35,6 +35,46 @@ const DEFAULT_CONFIG = {
 
 let mounted = false; // 防止重复挂载导致 section 重名抛错
 
+
+/**
+ * 兼容层：不同 DSH 版本里 systemPrompt.section 的签名不完全一致。
+ * 依次尝试 对象式 / 位置参数式，任一成功即返回 dispose；全失败返回 null。
+ * 目的：0.2.x 系列升级时插件不因签名变化而失效。
+ */
+function mountSection(service, opts) {
+  // 按形参个数选签名：新版若改为 (name, text)，先按位置参数调，避免对象被当成 name 静默吞掉
+  const positional = () => service.section(opts.name, opts.text, { order: opts.order });
+  const objectForm = () => service.section(opts);
+  const attempts = service.section.length >= 2 ? [positional, objectForm] : [objectForm, positional];
+  for (const attempt of attempts) {
+    try {
+      const dispose = attempt();
+      if (typeof dispose === 'function' || dispose === undefined) return dispose;
+      return typeof dispose === 'function' ? dispose : () => undefined;
+    } catch {
+      /* 换下一种签名 */
+    }
+  }
+  return null;
+}
+
+/** 兼容层：commands.register 的对象式与位置参数式 */
+function registerCommand(service, def) {
+  const positional = () => service.register(def.name, def.handler);
+  const objectForm = () => service.register(def);
+  const attempts = service.register.length >= 2 ? [positional, objectForm] : [objectForm, positional];
+  for (const attempt of attempts) {
+    try {
+      const d = attempt();
+      if (d === undefined || typeof d === 'function') return d;
+      return () => undefined;
+    } catch {
+      /* 换下一种签名 */
+    }
+  }
+  throw new Error(`命令 ${def.name} 注册失败（所有签名均不兼容）`);
+}
+
 function log(ctx, level, msg) {
   const logger = ctx?.logger;
   try {
@@ -237,7 +277,7 @@ function registerCommands(ctx, settings) {
   const disposers = [];
   const reg = (definition) => {
     try {
-      const dispose = commands.register(definition);
+      const dispose = registerCommand(commands, definition);
       if (typeof dispose === 'function') disposers.push(dispose);
     } catch (error) {
       log(ctx, 'debug', `注册 /${definition.name} 失败：${error?.message || error}`);
@@ -337,7 +377,7 @@ export function apply(ctx, config = {}) {
       if (!service || typeof service.section !== 'function') return;
       const mount = () => {
         if (mounted) return () => undefined;
-        const dispose = service.section({
+        const dispose = mountSection(service, {
           name: 'paper-language-contract',
           order: settings.order,
           text: () =>
@@ -348,6 +388,10 @@ export function apply(ctx, config = {}) {
             }),
           interpolate: false,
         });
+        if (!dispose) {
+          log(ctx, 'warn', 'systemPrompt.section 签名不兼容，契约未注入');
+          return () => undefined;
+        }
         mounted = true;
         log(ctx, 'info', `语言契约已注入系统提示（档位 ${settings.mode}，order ${settings.order}）`);
         return () => {
