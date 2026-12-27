@@ -7,6 +7,18 @@
 - **确定性 lint**：`/paper-lint` 按语料基线查句长、禁用表达、判断词强度、"显著"有没有检验。
 - **零依赖、零改版**：不 import 任何 `@deepseek-ai/*` 包，服务缺失时静默降级；不碰 DSH 版本与安装目录。
 
+## 兼容性
+
+已在 **DSH desktop 0.3.0-rc.2**（内核 `dsh` 0.3.0-rc.2，cordis 4.2.0）上核对，所用接口均存在且签名未变：
+
+| 接口 | 0.3.0-rc.2 状态 |
+|---|---|
+| `systemPrompt.section({name, order, text, interpolate})` | 对象式；`text` 可为函数；`interpolate: false` 仍支持；`order` 须为有限数字（本插件传 5000） |
+| `commands.register({name, description, handler, input})` | 校验规则未变，四个命令名均符合 `/^[a-z][a-z0-9_-]*$/` |
+| `ctx.inject(deps, cb)` / `ctx.effect(fn, label)` | cordis 4.2 签名未变 |
+
+插件不声明 `peerDependencies`，不会被内核的版本兼容检查判为不兼容；`mountSection` / `registerCommand` 按形参个数自动选签名，未来签名变化也不会静默失效。
+
 ## 安装（已由安装脚本完成）
 
 ```
@@ -94,6 +106,13 @@ rm -rf ~/.dsh/profiles/desktop/node_modules/dsh-paper-language
 - 不修改 DSH 本体、不 pin 版本、不依赖 peer 版本号。
 
 ## 变更
+
+### v1.14.0
+
+适配 DSH desktop 0.3.0-rc.2：核对 `systemPrompt.section`、`commands.register`、`ctx.inject`、`ctx.effect` 四个接口，签名未变；新增「兼容性」一节记录核对结果。
+
+同时把 H8 防御性写作清扫（十二类防御句、三档处理、润色禁止新增、交付报告）补进插件规则书，与 skill 1.15.0 对齐。
+
 
 ### v1.11.0
 
