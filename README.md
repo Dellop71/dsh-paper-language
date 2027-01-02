@@ -9,15 +9,17 @@
 
 ## 兼容性
 
-已在 **DSH desktop 0.3.0-rc.2**（内核 `dsh` 0.3.0-rc.2，cordis 4.2.0）上核对，所用接口均存在且签名未变：
+已在 **DSH desktop 0.4.0-rc.2**（内核 `dsh` 0.4.0-rc.2，cordis 4.3.0）上核对，所用接口均存在且签名未变：
 
-| 接口 | 0.3.0-rc.2 状态 |
+| 接口 | 0.4.0-rc.2 状态 |
 |---|---|
 | `systemPrompt.section({name, order, text, interpolate})` | 对象式；`text` 可为函数；`interpolate: false` 仍支持；`order` 须为有限数字（本插件传 5000） |
 | `commands.register({name, description, handler, input})` | 校验规则未变，四个命令名均符合 `/^[a-z][a-z0-9_-]*$/` |
-| `ctx.inject(deps, cb)` / `ctx.effect(fn, label)` | cordis 4.2 签名未变 |
+| `ctx.inject(deps, cb)` / `ctx.effect(fn, label)` | cordis 4.3.0 签名未变 |
 
-插件不声明 `peerDependencies`，不会被内核的版本兼容检查判为不兼容；`mountSection` / `registerCommand` 按形参个数自动选签名，未来签名变化也不会静默失效。
+`engines.dsh` 为 `>=0.3.0-0 <0.5.0-0`（含 prerelease）：0.3.x 与 0.4.x 都通过内核的 `evaluatePluginCompatibility` 检查。若未来内核版本超出此范围，插件会被判为不兼容并禁用——届时按新版内核重新核对后再放宽。
+
+`mountSection` / `registerCommand` 按形参个数自动选签名，未来签名变化也不会静默失效。
 
 ## 安装（已由安装脚本完成）
 
@@ -106,6 +108,13 @@ rm -rf ~/.dsh/profiles/desktop/node_modules/dsh-paper-language
 - 不修改 DSH 本体、不 pin 版本、不依赖 peer 版本号。
 
 ## 变更
+
+### v1.16.0
+
+**修复 0.4.0-rc.2 被 `engines.dsh` 排除的问题。** 原范围 `>=0.3.0-0 <0.4.0-0` 不包含 0.4.0-rc.2，内核 `evaluatePluginCompatibility` 会把插件判为不兼容并禁用；现改为 `>=0.3.0-0 <0.5.0-0`。0.4.0-rc.2 的四个接口签名均已核对，未变。
+
+**规则文档与 skill 2.0.0 同步**：§1 语料基线换成新统计（句首 / 判断词 / 连接词 / 领域高频），§7 禁用词次数更新，§8 自检 21 条改为与 skill 一致。
+
 
 ### v1.15.0
 
